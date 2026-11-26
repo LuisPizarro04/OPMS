@@ -1,13 +1,8 @@
-from django.db import router
-from django.urls import path, include
-from rest_framework import routers
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 from .views import EmpresaViewSet
 
-routers = routers.DefaultRouter()
+router = DefaultRouter()
+router.register(r"empresas", EmpresaViewSet, basename="empresas")
 
-routers.register(r'Empresas',EmpresaViewSet)
-
-
-urlpatterns = [
-    path('', include(routers.urls)),
-]
+urlpatterns = [path("", include(router.urls))]

@@ -11,14 +11,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
 from pathlib import Path
-# from OPMS.jazzmin_settings import JAZZMIN_SETTINGS, JAZZMIN_UI_TWEAKS
-from OPMS.database import *
 from OPMS.unfold_settings import UNFOLD
-import os
-from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(BASE_DIR / ".env")
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,10 +23,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f-(5pmjk#d8#*bytl*0c$6ta1pit(!rff8(qhjk0g64p)k)=z$'
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = os.getenv(
     "DJANGO_ALLOWED_HOSTS",
@@ -60,11 +56,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'gestion_clientes',
     'gestion_contable',
+    'gestion_documental',
+    'gestion_operaciones',
     'gestion_propiedad',
-    'gestion_recuperacion',
-    'gestion_escrituracion',
     'gestion_postventa',
     'gestion_empresa',
+    'gestion_ventas',
     'rest_framework',
     'drf_spectacular',
     'import_export',
@@ -105,18 +102,13 @@ WSGI_APPLICATION = 'OPMS.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-"""DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}"""
-
 DATABASES = {
-    # 'default': DATABASES_POSTGRESQL_DEMO_1
-    # 'default':DATABASES_POSTGRESQL_DEMO_2
-    'default': DATABASES_SQLITE
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
 }
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -148,7 +140,6 @@ LANGUAGE_CODE = "es-cl"
 TIME_ZONE = 'America/Santiago'
 
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)

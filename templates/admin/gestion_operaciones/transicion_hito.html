@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <div class="max-w-3xl mx-auto p-6">
+    <h1>{{ title }}: {{ hito.nombre }}</h1>
+    <p>Estado actual: {{ hito.get_estado_display }} — Venta #{{ hito.proceso.venta_id }}</p>
+    <form method="post">{% csrf_token %}
+      {{ form.non_field_errors }}
+      {% if accion == "completar" %}
+        <p>{{ form.fecha_real.label_tag }} {{ form.fecha_real }} {{ form.fecha_real.errors }}</p>
+      {% else %}
+        <p>{{ form.motivo.label_tag }} {{ form.motivo }} {{ form.motivo.errors }}</p>
+      {% endif %}
+      <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded">Confirmar</button>
+      <a href="{% url 'admin:gestion_operaciones_ventahito_change' hito.pk %}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

@@ -1,228 +1,87 @@
+"""Administración SARAMS 2.0. Campos seleccionados mediante metadatos del modelo."""
 from django.contrib import admin
+from django.db import models as django_models
 from unfold.admin import ModelAdmin
-
-from .models import (
-    RequerimientoPostVenta,
-    Recinto,
-    Lugar,
-    Item,
-    Problema,
-    Especialidad,
-    Causa,
-    AlcanceResponsabilidad,
-)
+from .models import Recinto, Lugar, Item, Problema, Especialidad, Causa, AlcanceResponsabilidad, SolicitudPostVenta, DetalleRequerimiento, GestionRequerimiento, HistorialRequerimiento, DocumentoPostVenta
 
 
-# ============================================================
-# CATÁLOGOS DE POSTVENTA
-# ============================================================
+class SARAMSModelAdmin(ModelAdmin):
+    list_per_page = 30
+    save_on_top = True
+
+    def get_list_display(self, request):
+        campos = [f.name for f in self.model._meta.fields if not isinstance(f, django_models.FileField)]
+        preferidos = [f.name for f in self.model._meta.fields if f.primary_key]
+        preferidos += [f.name for f in self.model._meta.fields if isinstance(f, (django_models.CharField, django_models.DateField, django_models.DateTimeField)) and f.name not in preferidos]
+        preferidos += [f.name for f in self.model._meta.fields if isinstance(f, django_models.ForeignKey) and f.name not in preferidos]
+        return tuple(preferidos[:6]) or ("__str__",)
+
+    def get_search_fields(self, request):
+        return tuple(f.name for f in self.model._meta.fields if isinstance(f, (django_models.CharField, django_models.TextField)) and not f.choices)[:4]
+
+    def get_list_filter(self, request):
+        return tuple(f.name for f in self.model._meta.fields if isinstance(f, django_models.BooleanField) or (isinstance(f, django_models.CharField) and f.choices))[:4]
+
+    def get_readonly_fields(self, request, obj=None):
+        return tuple(f.name for f in self.model._meta.fields if not f.editable)
+
 
 @admin.register(Recinto)
-class RecintoAdmin(ModelAdmin):
-    list_display = ("nombre",)
-    search_fields = ("nombre",)
-    ordering = ("nombre",)
-    list_per_page = 25
+class RecintoAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(Lugar)
-class LugarAdmin(ModelAdmin):
-    list_display = ("nombre",)
-    search_fields = ("nombre",)
-    ordering = ("nombre",)
-    list_per_page = 25
+class LugarAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(Item)
-class ItemAdmin(ModelAdmin):
-    list_display = ("nombre",)
-    search_fields = ("nombre",)
-    ordering = ("nombre",)
-    list_per_page = 25
+class ItemAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(Problema)
-class ProblemaAdmin(ModelAdmin):
-    list_display = ("descripcion",)
-    search_fields = ("descripcion",)
-    ordering = ("descripcion",)
-    list_per_page = 25
+class ProblemaAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(Especialidad)
-class EspecialidadAdmin(ModelAdmin):
-    list_display = ("nombre",)
-    search_fields = ("nombre",)
-    ordering = ("nombre",)
-    list_per_page = 25
+class EspecialidadAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(Causa)
-class CausaAdmin(ModelAdmin):
-    list_display = ("descripcion",)
-    search_fields = ("descripcion",)
-    ordering = ("descripcion",)
-    list_per_page = 25
+class CausaAdmin(SARAMSModelAdmin):
+    pass
 
 
 @admin.register(AlcanceResponsabilidad)
-class AlcanceResponsabilidadAdmin(ModelAdmin):
-    list_display = ("descripcion",)
-    search_fields = ("descripcion",)
-    ordering = ("descripcion",)
-    list_per_page = 25
+class AlcanceResponsabilidadAdmin(SARAMSModelAdmin):
+    pass
 
 
-# ============================================================
-# REQUERIMIENTOS DE POSTVENTA
-# ============================================================
+@admin.register(SolicitudPostVenta)
+class SolicitudPostVentaAdmin(SARAMSModelAdmin):
+    pass
 
-@admin.register(RequerimientoPostVenta)
-class RequerimientoPostVentaAdmin(ModelAdmin):
 
-    list_display = (
-        "fecha",
-        "get_proyecto",
-        "get_numero_depto",
-        "get_piso",
-        "recinto",
-        "item",
-        "especialidad",
-        "estado",
-        "format_total",
-    )
+@admin.register(DetalleRequerimiento)
+class DetalleRequerimientoAdmin(SARAMSModelAdmin):
+    pass
 
-    list_display_links = (
-        "fecha",
-        "get_numero_depto",
-    )
 
-    list_filter = (
-        "estado",
-        "especialidad",
-        "recinto",
-        "propiedad__condominio",
-        "propiedad__etapa",
-        "fecha",
-    )
+@admin.register(GestionRequerimiento)
+class GestionRequerimientoAdmin(SARAMSModelAdmin):
+    pass
 
-    search_fields = (
-        "propiedad__numero_propiedad",
-        "propiedad__condominio__alias_condominio",
-        "recinto__nombre",
-        "lugar__nombre",
-        "item__nombre",
-        "problema__descripcion",
-        "especialidad__nombre",
-        "causa__descripcion",
-        "solicitud_cliente",
-        "comentario",
-    )
 
-    ordering = (
-        "-fecha",
-    )
+@admin.register(HistorialRequerimiento)
+class HistorialRequerimientoAdmin(SARAMSModelAdmin):
+    pass
 
-    date_hierarchy = "fecha"
 
-    list_per_page = 25
+@admin.register(DocumentoPostVenta)
+class DocumentoPostVentaAdmin(SARAMSModelAdmin):
+    pass
 
-    list_select_related = (
-        "propiedad",
-        "propiedad__condominio",
-        "propiedad__etapa",
-        "recinto",
-        "lugar",
-        "item",
-        "problema",
-        "especialidad",
-        "causa",
-        "alcance_responsabilidad",
-    )
-
-    readonly_fields = (
-        "total",
-    )
-
-    fieldsets = (
-        (
-            "Propiedad y solicitud",
-            {
-                "fields": (
-                    ("fecha", "propiedad"),
-                    "solicitud_cliente",
-                ),
-            },
-        ),
-        (
-            "Clasificación del requerimiento",
-            {
-                "fields": (
-                    ("recinto", "lugar"),
-                    ("item", "problema"),
-                    ("especialidad", "causa"),
-                    "alcance_responsabilidad",
-                ),
-            },
-        ),
-        (
-            "Estado",
-            {
-                "fields": (
-                    "estado",
-                ),
-            },
-        ),
-        (
-            "Costos",
-            {
-                "fields": (
-                    ("mo", "materiales"),
-                    ("subcontrato", "total"),
-                ),
-                "description": (
-                    "El costo total se calcula automáticamente a partir "
-                    "de mano de obra, materiales y subcontrato."
-                ),
-            },
-        ),
-        (
-            "Observaciones",
-            {
-                "fields": (
-                    "comentario",
-                ),
-            },
-        ),
-    )
-
-    @admin.display(
-        description="Proyecto",
-        ordering="propiedad__condominio__alias_condominio",
-    )
-    def get_proyecto(self, obj):
-        return obj.propiedad.condominio.alias_condominio
-
-    @admin.display(
-        description="Depto",
-        ordering="propiedad__numero_propiedad",
-    )
-    def get_numero_depto(self, obj):
-        return obj.propiedad.numero_propiedad
-
-    @admin.display(
-        description="Piso",
-        ordering="propiedad__piso",
-    )
-    def get_piso(self, obj):
-        return obj.propiedad.piso
-
-    @admin.display(
-        description="Total",
-        ordering="total",
-    )
-    def format_total(self, obj):
-        if obj.total is None:
-            return "-"
-
-        return f"${obj.total:,.0f}".replace(",", ".")

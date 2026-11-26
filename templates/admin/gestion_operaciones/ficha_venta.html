@@ -1,0 +1,72 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width:1450px;margin:auto;padding:12px 0 36px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><h1 style="font-size:26px;font-weight:700">Ficha operacional · Venta #{{ venta.pk }}</h1>
+      <p style="color:#64748b;margin-top:5px">Estado comercial: {{ venta.get_estado_venta_display }}</p></div>
+    <a href="{% url 'admin:gestion_operaciones_panel_operacional' %}" style="color:#2563eb">← Volver al panel</a>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0">
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px"><div style="color:#64748b">Procesos</div><strong style="font-size:28px">{{ procesos|length }}</strong></div>
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px"><div style="color:#64748b">Hitos totales</div><strong style="font-size:28px">{{ total_hitos }}</strong></div>
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px"><div style="color:#64748b">Completados</div><strong style="font-size:28px">{{ completados }}</strong></div>
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px"><div style="color:#64748b">Vencidos</div><strong style="font-size:28px">{{ vencidos }}</strong></div>
+  </div>
+  <div style="margin:12px 0 26px"><div style="display:flex;justify-content:space-between"><strong>Avance de hitos</strong><span>{{ porcentaje }}%</span></div>
+    <div style="height:12px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:8px"><div style="height:100%;width:{{ porcentaje }}%;background:#2563eb"></div></div>
+    <small style="color:#64748b">El avance considera todos los hitos existentes de esta venta.</small>
+  </div>
+  {% if detalle_principal %}<p style="margin-bottom:18px"><strong>Departamento principal:</strong> {{ detalle_principal.departamento }}</p>{% endif %}
+  {% for proceso in procesos %}
+  <section style="border:1px solid #cbd5e1;border-radius:10px;margin-bottom:20px;overflow:hidden">
+    <div style="padding:16px;background:rgba(148,163,184,.09);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><h2 style="font-size:19px;font-weight:700">{{ proceso.tipo_proceso.nombre }}</h2>
+        <span style="color:#64748b">Estado: {{ proceso.get_estado_display }} · Responsable: {{ proceso.responsable|default:'Sin asignar' }}</span></div>
+      <a style="color:#2563eb" href="{% url 'admin:gestion_operaciones_procesoventa_change' proceso.pk %}">Ver proceso</a>
+    </div>
+    {# Línea de tiempo: representación visual, sin imponer secuencia obligatoria. #}
+    <div style="padding:16px 18px 8px">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:12px">Línea de tiempo de hitos</h3>
+      <ol style="list-style:none;padding:0;margin:0">
+      {% for hito in proceso.hitos_ficha %}
+        <li style="display:flex;gap:14px;align-items:stretch;min-height:74px">
+          <div style="display:flex;flex-direction:column;align-items:center;width:24px;flex-shrink:0">
+            <span aria-hidden="true" style="width:18px;height:18px;border-radius:50%;border:3px solid {% if hito.estado == 'COMPLETADO' %}#16a34a{% elif hito.estado == 'CANCELADO' %}#94a3b8{% elif hito.fecha_programada and hito.fecha_programada < hoy and hito.estado != 'SUSPENDIDO' %}#dc2626{% elif hito.estado == 'EN_PROCESO' %}#2563eb{% else %}#94a3b8{% endif %};background:{% if hito.estado == 'COMPLETADO' %}#16a34a{% else %}transparent{% endif %};display:block"></span>
+            {% if not forloop.last %}<span aria-hidden="true" style="width:2px;flex:1;background:#cbd5e1;min-height:32px"></span>{% endif %}
+          </div>
+          <div style="padding-bottom:18px;min-width:0;flex:1">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <strong>{{ hito.nombre }}</strong>
+              <span style="font-size:12px;color:{% if hito.estado == 'COMPLETADO' %}#16a34a{% elif hito.fecha_programada and hito.fecha_programada < hoy and hito.estado != 'CANCELADO' and hito.estado != 'SUSPENDIDO' %}#dc2626{% else %}#64748b{% endif %}">
+                {{ hito.get_estado_display }}{% if hito.estado != 'COMPLETADO' and hito.estado != 'CANCELADO' and hito.estado != 'SUSPENDIDO' and hito.fecha_programada and hito.fecha_programada < hoy %} · Vencido{% endif %}
+              </span>
+            </div>
+            <div style="color:#64748b;font-size:12px;margin-top:4px">
+              Programada: {{ hito.fecha_programada|date:'d/m/Y'|default:'Sin programación' }}
+              {% if hito.fecha_real %} · Real: {{ hito.fecha_real|date:'d/m/Y' }}{% endif %}
+              · Responsable: {{ hito.responsable|default:'Sin asignar' }}
+            </div>
+            <a href="{% url 'admin:gestion_operaciones_ventahito_change' hito.pk %}" style="font-size:12px;color:#2563eb">Ver hito</a>
+          </div>
+        </li>
+      {% empty %}
+        <li style="color:#64748b;padding:8px 0">Este proceso no tiene hitos.</li>
+      {% endfor %}
+      </ol>
+      <p style="font-size:12px;color:#64748b;margin:4px 0 12px">El orden es informativo. Los hitos pueden completarse fuera de secuencia.</p>
+    </div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left">
+      <thead><tr style="border-bottom:1px solid #cbd5e1"><th style="padding:12px">Hito</th><th style="padding:12px">Estado</th><th style="padding:12px">Fecha programada</th><th style="padding:12px">Fecha real</th><th style="padding:12px">Responsable</th><th style="padding:12px">Acciones</th></tr></thead>
+      <tbody>{% for hito in proceso.hitos_ficha %}<tr style="border-bottom:1px solid #e2e8f0">
+        <td style="padding:12px">{{ hito.nombre }}</td><td style="padding:12px">{{ hito.get_estado_display }}</td>
+        <td style="padding:12px">{{ hito.fecha_programada|date:'d/m/Y'|default:'—' }}</td><td style="padding:12px">{{ hito.fecha_real|date:'d/m/Y'|default:'—' }}</td>
+        <td style="padding:12px">{{ hito.responsable|default:'Sin asignar' }}</td>
+        <td style="padding:12px;white-space:nowrap"><a style="color:#2563eb" href="{% url 'admin:gestion_operaciones_ventahito_change' hito.pk %}">Ver hito</a>
+          {% if puede_editar %} · <a style="color:#2563eb" href="{% url 'admin:gestion_operaciones_ventahito_seguimiento' hito.pk %}">Seguimiento</a>
+          · <a style="color:#2563eb" href="{% url 'admin:gestion_operaciones_ventahito_valores' hito.pk %}">Campos</a>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="6" style="padding:14px">Sin hitos asociados.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% empty %}<p style="padding:20px;border:1px solid #cbd5e1;border-radius:8px">Esta venta todavía no tiene procesos operacionales.</p>{% endfor %}
+</div>
+{% endblock %}

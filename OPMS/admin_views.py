@@ -1,78 +1,37 @@
+"""Vista de configuración de catálogos de SARAMS 2.0."""
 from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 from django.urls import reverse
+from django.urls.exceptions import NoReverseMatch
 
 
 @staff_member_required
 def configuracion(request):
-    context = {
-        **admin.site.each_context(request),
-        "title": "Administración",
-
-        "urls": {
-            # Empresa
-            "empresas": reverse(
-                "admin:gestion_empresa_empresa_changelist"
-            ),
-
-            # Clientes
-            "nacionalidades": reverse(
-                "admin:gestion_clientes_nacionalidade_changelist"
-            ),
-            "areas_profesion": reverse(
-                "admin:gestion_clientes_areaprofesion_changelist"
-            ),
-            "profesiones": reverse(
-                "admin:gestion_clientes_profesione_changelist"
-            ),
-
-            # Finanzas
-            "categorias_pago": reverse(
-                "admin:gestion_contable_categoriapago_changelist"
-            ),
-            "formas_pago": reverse(
-                "admin:gestion_contable_formapago_changelist"
-            ),
-
-            # Postventa
-            "recintos": reverse(
-                "admin:gestion_postventa_recinto_changelist"
-            ),
-            "lugares": reverse(
-                "admin:gestion_postventa_lugar_changelist"
-            ),
-            "items": reverse(
-                "admin:gestion_postventa_item_changelist"
-            ),
-            "problemas": reverse(
-                "admin:gestion_postventa_problema_changelist"
-            ),
-            "especialidades": reverse(
-                "admin:gestion_postventa_especialidad_changelist"
-            ),
-            "causas": reverse(
-                "admin:gestion_postventa_causa_changelist"
-            ),
-            "alcances": reverse(
-                "admin:gestion_postventa_alcanceresponsabilidad_changelist"
-            ),
-
-            # Seguridad
-            "usuarios": reverse(
-                "admin:auth_user_changelist"
-            ),
-            "grupos": reverse(
-                "admin:auth_group_changelist"
-            ),
-            "etapas": reverse(
-                "admin:gestion_escrituracion_etapas_changelist"
-            ),
-        },
+    enlaces = {
+        "empresas": "gestion_empresa_empresa",
+        "nacionalidades": "gestion_clientes_nacionalidad",
+        "areas_profesion": "gestion_clientes_areaprofesion",
+        "profesiones": "gestion_clientes_profesion",
+        "bancos": "gestion_contable_banco",
+        "formas_pago": "gestion_contable_formapago",
+        "valores_uf": "gestion_contable_valoruf",
+        "recintos": "gestion_postventa_recinto",
+        "lugares": "gestion_postventa_lugar",
+        "items": "gestion_postventa_item",
+        "problemas": "gestion_postventa_problema",
+        "especialidades": "gestion_postventa_especialidad",
+        "causas": "gestion_postventa_causa",
+        "alcances": "gestion_postventa_alcanceresponsabilidad",
+        "etapas": "gestion_propiedad_etapa",
+        "usuarios": "auth_user",
+        "grupos": "auth_group",
     }
-
-    return render(
-        request,
-        "admin/configuracion.html",
-        context,
-    )
+    urls = {}
+    for clave, nombre in enlaces.items():
+        try:
+            urls[clave] = reverse(f"admin:{nombre}_changelist")
+        except NoReverseMatch:
+            continue
+    context = {**admin.site.each_context(request), "title": "Administración", "urls": urls}
+    return render(request, "admin/configuracion.html", context)

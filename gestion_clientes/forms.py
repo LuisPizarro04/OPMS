@@ -1,10 +1,11 @@
+"""Etiquetas de exportación para una futura integración con django-import-export."""
 from unfold.contrib.import_export.forms import SelectableFieldsExportForm
 
 
 class ClienteExportForm(SelectableFieldsExportForm):
-
     FIELD_LABELS = {
-        "clienteresource_rut_cliente": "RUT",
+        "clienteresource_tipo_documento": "Tipo de documento",
+        "clienteresource_numero_documento": "Número de documento",
         "clienteresource_nombres_1": "Primer nombre",
         "clienteresource_nombres_2": "Segundo nombre",
         "clienteresource_apellidos_1": "Primer apellido",
@@ -26,12 +27,8 @@ class ClienteExportForm(SelectableFieldsExportForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        # Nombres amigables para los campos exportables
         for field_name, label in self.FIELD_LABELS.items():
             if field_name in self.fields:
                 self.fields[field_name].label = label
-
-        # Texto del selector de formato
-        if "format" in self.fields:
+        if "format" in self.fields and hasattr(self.fields["format"], "empty_label"):
             self.fields["format"].empty_label = "Seleccionar formato"

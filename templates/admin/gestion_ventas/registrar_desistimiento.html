@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width:760px; padding:24px;">
+  <h1>Registrar desistimiento — {{ venta }}</h1>
+  <p>Esta acción liberará {{ compromisos.count }} unidades comprometidas y conservará el historial. No se puede deshacer desde esta pantalla.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div style="margin:18px 0;">
+        <label for="{{ field.id_for_label }}" style="display:block; font-weight:600; margin-bottom:6px;">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p style="color:#dc2626;">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" style="background:#dc2626;color:white;padding:10px 16px;border-radius:6px;">Confirmar desistimiento y liberar unidades</button>
+    <a href="{{ change_url }}" style="margin-left:18px;">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

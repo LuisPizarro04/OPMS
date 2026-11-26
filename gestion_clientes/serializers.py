@@ -1,26 +1,27 @@
 from rest_framework import serializers
-from .models import *
+from .models import Nacionalidad, AreaProfesion, Profesion, Cliente
 
 class NacionalidadSerializer(serializers.ModelSerializer):
     class Meta:
-        model =Nacionalidade
-        fields = '__all__'
-        # read_only_fields = ('id',)
-        # write_only_fields = ('id',)
+        model = Nacionalidad
+        fields = "__all__"
+
 
 class AreaProfesionSerializer(serializers.ModelSerializer):
     class Meta:
         model = AreaProfesion
-        fields = '__all__'
+        fields = "__all__"
 
-class ProfesioneSerializer(serializers.ModelSerializer):
+
+class ProfesionSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Profesione
-        fields = '__all__'
+        model = Profesion
+        fields = "__all__"
 
 
 class ClienteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cliente
-        fields = '__all__'
+        fields = "__all__"
+
 

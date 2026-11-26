@@ -1,481 +1,118 @@
+"""Administración SARAMS 2.0. Campos seleccionados mediante metadatos del modelo."""
 from django.contrib import admin
-from django.utils.html import format_html
-
-from import_export import resources
-from import_export.admin import ImportExportModelAdmin
-
-from unfold.admin import ModelAdmin, TabularInline
-from unfold.contrib.import_export.forms import (
-    ImportForm,
-    SelectableFieldsExportForm,
-)
-
-from .models import (
-    Condominio,
-    Etapa,
-    SubEtapa,
-    Torre,
-    Modelo,
-    Propiedade,
-)
+from django.db import models as django_models
+from OPMS.admin_ui import SARAMSVisualMixin
+from unfold.admin import ModelAdmin
+from .models import Condominio, Etapa, SubEtapa, Torre, Modelo, Bodega, Estacionamiento, Departamento, BloqueoUnidad, HistorialAsignacionUnidad
 
 
-# ============================================================
-# CONDOMINIOS
-# ============================================================
+class SARAMSModelAdmin(SARAMSVisualMixin, ModelAdmin):
+    list_per_page = 30
+    save_on_top = True
 
-class EtapaInline(TabularInline):
-    model = Etapa
-    extra = 0
-    fields = (
-        "nombre_etapa",
-    )
+    def get_list_display(self, request):
+        campos = [f.name for f in self.model._meta.fields if not isinstance(f, django_models.FileField)]
+        preferidos = [f.name for f in self.model._meta.fields if f.primary_key]
+        preferidos += [f.name for f in self.model._meta.fields if isinstance(f, (django_models.CharField, django_models.DateField, django_models.DateTimeField)) and f.name not in preferidos]
+        preferidos += [f.name for f in self.model._meta.fields if isinstance(f, django_models.ForeignKey) and f.name not in preferidos]
+        return tuple(preferidos[:6]) or ("__str__",)
+
+    def get_search_fields(self, request):
+        return tuple(f.name for f in self.model._meta.fields if isinstance(f, (django_models.CharField, django_models.TextField)) and not f.choices)[:4]
+
+    def get_list_filter(self, request):
+        return tuple(f.name for f in self.model._meta.fields if isinstance(f, django_models.BooleanField) or (isinstance(f, django_models.CharField) and f.choices))[:4]
+
+    def get_readonly_fields(self, request, obj=None):
+        return tuple(f.name for f in self.model._meta.fields if not f.editable)
 
 
 @admin.register(Condominio)
-class CondominioAdmin(ModelAdmin):
-
-    list_display = (
-        "id_condominio",
-        "nombre_condominio",
-        "alias_condominio",
-        "empresa_vende",
-        "estado_condominio",
-        "fecha_venta_condominio",
-    )
-
-    search_fields = (
-        "nombre_condominio",
-        "alias_condominio",
-        "direccion_proyecto",
-        "empresa_vende__razon_social",
-        "empresa_vende__rut_empresa",
-    )
-
-    list_filter = (
-        "estado_condominio",
-        "empresa_vende",
-    )
-
-    ordering = (
-        "-id_condominio",
-    )
-
-    list_select_related = (
-        "empresa_vende",
-    )
-
-    inlines = [
-        EtapaInline,
-    ]
-
-    fieldsets = (
-        (
-            "Información del proyecto",
-            {
-                "fields": (
-                    ("nombre_condominio", "alias_condominio"),
-                    "direccion_proyecto",
-                ),
-            },
-        ),
-        (
-            "Información comercial",
-            {
-                "fields": (
-                    ("empresa_vende", "estado_condominio"),
-                    "fecha_venta_condominio",
-                ),
-            },
-        ),
-    )
-
-# ============================================================
-# ETAPAS
-# ============================================================
-
-class SubEtapaInline(TabularInline):
-    model = SubEtapa
-    extra = 0
-    fields = (
-        "nombre_sub_etapa",
-    )
-
-
-class TorreInline(TabularInline):
-    model = Torre
-    extra = 0
-
-    fields = (
-        "nombre_torre",
-        "estado_torre",
-    )
+class CondominioAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_condominio', 'nombre_condominio', 'alias_condominio', 'empresa_vende', 'estado_condominio')
+    ui_list_filter = ('estado_condominio', 'empresa_vende')
+    ui_search_fields = ('nombre_condominio', 'alias_condominio')
+    ui_groups = (('Identificación y proyecto', ('nombre_condominio', 'alias_condominio', 'empresa_vende', 'direccion_proyecto')), ('Condiciones comerciales', ('estado_condominio', 'requiere_bodega_fija', 'requiere_estacionamiento_fijo', 'fecha_venta_condominio')))
+    pass
 
 
 @admin.register(Etapa)
-class EtapaAdmin(ModelAdmin):
+class EtapaAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_etapa_condominio', 'nombre_etapa', 'id_condominio')
+    ui_list_filter = ('id_condominio',)
+    ui_search_fields = ('nombre_etapa', 'id_condominio__nombre_condominio')
+    ui_groups = (('Ubicación del proyecto', ('id_condominio', 'nombre_etapa')),)
+    pass
 
-    list_display = (
-        "id_etapa_condominio",
-        "nombre_etapa",
-        "id_condominio",
-    )
-
-    search_fields = (
-        "nombre_etapa",
-        "id_condominio__nombre_condominio",
-        "id_condominio__alias_condominio",
-    )
-
-    list_filter = (
-        "id_condominio",
-    )
-
-    ordering = (
-        "id_etapa_condominio",
-    )
-
-    list_select_related = (
-        "id_condominio",
-    )
-
-    inlines = [
-        SubEtapaInline,
-        TorreInline,
-    ]
-
-    fieldsets = (
-        (
-            "Información de la etapa",
-            {
-                "fields": (
-                    ("id_condominio", "nombre_etapa"),
-                ),
-            },
-        ),
-    )
-
-
-# ============================================================
-# SUB ETAPAS
-# ============================================================
 
 @admin.register(SubEtapa)
-class SubEtapaAdmin(ModelAdmin):
+class SubEtapaAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_sub_etapa', 'nombre_sub_etapa', 'etapa')
+    ui_list_filter = ('etapa', 'etapa__id_condominio')
+    ui_search_fields = ('nombre_sub_etapa', 'etapa__nombre_etapa')
+    ui_groups = (('Ubicación del proyecto', ('etapa', 'nombre_sub_etapa')),)
+    pass
 
-    list_display = (
-        "id_sub_etapa",
-        "nombre_sub_etapa",
-        "etapa",
-    )
-
-    search_fields = (
-        "nombre_sub_etapa",
-        "etapa__nombre_etapa",
-        "etapa__id_condominio__nombre_condominio",
-    )
-
-    list_filter = (
-        "etapa__id_condominio",
-        "etapa",
-    )
-
-    ordering = (
-        "id_sub_etapa",
-    )
-
-    list_select_related = (
-        "etapa",
-        "etapa__id_condominio",
-    )
-
-
-# ============================================================
-# TORRES
-# ============================================================
 
 @admin.register(Torre)
-class TorreAdmin(ModelAdmin):
+class TorreAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_torre', 'nombre_torre', 'etapa', 'subetapa', 'estado_torre')
+    ui_list_filter = ('etapa', 'estado_torre')
+    ui_search_fields = ('nombre_torre', 'etapa__nombre_etapa', 'etapa__id_condominio__nombre_condominio')
+    ui_groups = (('Identificación y ubicación', ('nombre_torre', 'etapa', 'subetapa')), ('Estado', ('estado_torre',)))
+    pass
 
-    list_display = (
-        "id_torre",
-        "nombre_torre",
-        "id_etapa_condominio",
-        "estado_torre",
-    )
-
-    search_fields = (
-        "nombre_torre",
-        "id_etapa_condominio__nombre_etapa",
-        "id_etapa_condominio__id_condominio__nombre_condominio",
-    )
-
-    list_filter = (
-        "estado_torre",
-        "id_etapa_condominio__id_condominio",
-        "id_etapa_condominio",
-    )
-
-    ordering = (
-        "id_torre",
-    )
-
-    list_select_related = (
-        "id_etapa_condominio",
-        "id_etapa_condominio__id_condominio",
-    )
-
-    fieldsets = (
-        (
-            "Información de la torre",
-            {
-                "fields": (
-                    ("id_etapa_condominio", "nombre_torre"),
-                    "estado_torre",
-                ),
-            },
-        ),
-    )
-
-
-# ============================================================
-# MODELOS
-# ============================================================
 
 @admin.register(Modelo)
-class ModeloAdmin(ModelAdmin):
-
-    list_display = (
-        "id_modelo",
-        "nombre_modelo",
-        "programa_modelo",
-        "estado_modelo",
-    )
-
-    search_fields = (
-        "nombre_modelo",
-        "programa_modelo",
-    )
-
-    list_filter = (
-        "estado_modelo",
-    )
-
-    ordering = (
-        "nombre_modelo",
-    )
-
-    fieldsets = (
-        (
-            "Información del modelo",
-            {
-                "fields": (
-                    ("nombre_modelo", "programa_modelo"),
-                    "estado_modelo",
-                ),
-            },
-        ),
-    )
+class ModeloAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_modelo', 'nombre_modelo', 'condominio', 'programa_modelo', 'estado_modelo')
+    ui_list_filter = ('condominio', 'estado_modelo')
+    ui_search_fields = ('nombre_modelo', 'condominio__nombre_condominio')
+    ui_groups = (('Identificación', ('nombre_modelo', 'condominio', 'programa_modelo')), ('Estado', ('estado_modelo',)))
+    pass
 
 
-# ============================================================
-# IMPORT / EXPORT PROPIEDADES
-# ============================================================
-
-class PropiedadeResource(resources.ModelResource):
-
-    class Meta:
-        model = Propiedade
-
-        skip_unchanged = True
-        report_skipped = True
-
-        import_id_fields = (
-            "id_propiedad",
-        )
-
-        fields = (
-            "id_propiedad",
-            "numero_propiedad",
-            "condominio",
-            "etapa",
-            "torre",
-            "rol",
-            "modelo",
-            "estado_propiedad",
-            "ori_propiedad",
-            "piso",
-            "metros_vivienda",
-            "metros_terraza_propiedad",
-            "metros_total_propiedad",
-            "bono_propiedad",
-            "prorrateo_propiedad",
-            "estacionamiento",
-            "valor_estacionamiento",
-            "rol_estacionamiento",
-            "bodega",
-            "valor_bodega",
-            "rol_bodega",
-            "m2_bodega",
-            "valor_inicial_propiedad",
-            "valor_final_propiedad",
-            "valor_cchc",
-            "fpm",
-        )
+@admin.register(Bodega)
+class BodegaAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_bodega', 'numero_bodega', 'condominio', 'precio_uf', 'habilitada_venta')
+    ui_list_filter = ('condominio', 'habilitada_venta')
+    ui_search_fields = ('numero_bodega', 'condominio__nombre_condominio', 'rol_bodega')
+    ui_groups = (('Identificación y ubicación', ('numero_bodega', 'condominio', 'rol_bodega')), ('Superficie y precio', ('superficie_m2', 'precio_uf', 'habilitada_venta')))
+    pass
 
 
-# ============================================================
-# PROPIEDADES
-# ============================================================
+@admin.register(Estacionamiento)
+class EstacionamientoAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_estacionamiento', 'numero_estacionamiento', 'condominio', 'precio_uf', 'habilitado_venta')
+    ui_list_filter = ('condominio', 'habilitado_venta')
+    ui_search_fields = ('numero_estacionamiento', 'condominio__nombre_condominio', 'rol_estacionamiento')
+    ui_groups = (('Identificación y ubicación', ('numero_estacionamiento', 'condominio', 'rol_estacionamiento')), ('Superficie y precio', ('superficie_m2', 'precio_uf', 'habilitado_venta')))
+    pass
 
-@admin.register(Propiedade)
-class PropiedadeAdmin(ModelAdmin, ImportExportModelAdmin):
 
-    resource_class = PropiedadeResource
+@admin.register(Departamento)
+class DepartamentoAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_departamento', 'numero_departamento', 'torre', 'modelo', 'precio_lista_uf', 'habilitado_venta')
+    ui_list_filter = ('torre', 'modelo', 'habilitado_venta')
+    ui_search_fields = ('numero_departamento', 'torre__nombre_torre', 'torre__etapa__id_condominio__nombre_condominio', 'rol_departamento')
+    ui_groups = (('Identificación y ubicación', ('numero_departamento', 'torre', 'modelo', 'rol_departamento', 'piso', 'orientacion')), ('Superficies', ('superficie_vivienda_m2', 'superficie_terraza_m2', 'superficie_total_m2', 'prorrateo')), ('Unidades asociadas', ('bodega_fija', 'estacionamiento_fijo')), ('Valores comerciales', ('precio_inicial_uf', 'precio_lista_uf', 'descuento_maximo_porcentaje', 'valor_cchc', 'fondo_puesta_marcha', 'habilitado_venta')))
+    pass
 
-    import_form_class = ImportForm
-    export_form_class = SelectableFieldsExportForm
 
-    # --------------------------------------------------------
-    # LISTADO
-    # --------------------------------------------------------
+@admin.register(BloqueoUnidad)
+class BloqueoUnidadAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_bloqueo', 'departamento', 'bodega', 'estacionamiento', 'motivo', 'fecha_inicio', 'fecha_fin')
+    ui_list_filter = ('motivo',)
+    ui_search_fields = ('departamento__numero_departamento', 'bodega__numero_bodega', 'estacionamiento__numero_estacionamiento')
+    ui_groups = (('Unidad bloqueada', ('departamento', 'bodega', 'estacionamiento')), ('Motivo y vigencia', ('motivo', 'descripcion', 'fecha_inicio', 'fecha_fin')))
+    pass
 
-    list_display = (
-        "numero_propiedad",
-        "condominio",
-        "etapa",
-        "torre",
-        "modelo",
-        "piso",
-        "ori_propiedad",
-        "estado_propiedad",
-        "format_vfp",
-    )
 
-    list_display_links = (
-        "numero_propiedad",
-    )
+@admin.register(HistorialAsignacionUnidad)
+class HistorialAsignacionUnidadAdmin(SARAMSModelAdmin):
+    ui_list_display = ('id_historial', 'departamento', 'tipo_unidad', 'motivo', 'fecha_cambio')
+    ui_list_filter = ('tipo_unidad',)
+    ui_search_fields = ('departamento__numero_departamento',)
+    ui_groups = (('Referencia', ('departamento', 'tipo_unidad')), ('Asignación anterior y nueva', ('bodega_anterior', 'bodega_nueva', 'estacionamiento_anterior', 'estacionamiento_nuevo')), ('Auditoría', ('motivo', 'realizado_por', 'fecha_cambio')))
+    pass
 
-    # --------------------------------------------------------
-    # BÚSQUEDA
-    # --------------------------------------------------------
-
-    search_fields = (
-        "numero_propiedad",
-        "rol",
-        "condominio__nombre_condominio",
-        "condominio__alias_condominio",
-        "etapa__nombre_etapa",
-        "torre__nombre_torre",
-        "modelo__nombre_modelo",
-    )
-
-    # --------------------------------------------------------
-    # FILTROS
-    # --------------------------------------------------------
-
-    list_filter = (
-        "estado_propiedad",
-        "condominio",
-        "etapa",
-        "torre",
-        "modelo",
-        "piso",
-        "ori_propiedad",
-    )
-
-    ordering = (
-        "-id_propiedad",
-    )
-
-    list_select_related = (
-        "condominio",
-        "etapa",
-        "torre",
-        "modelo",
-    )
-
-    list_per_page = 30
-
-    # --------------------------------------------------------
-    # FORMULARIO
-    # --------------------------------------------------------
-
-    fieldsets = (
-        (
-            "Ubicación de la propiedad",
-            {
-                "fields": (
-                    ("condominio", "etapa"),
-                    ("torre", "numero_propiedad"),
-                    ("piso", "ori_propiedad"),
-                    "rol",
-                ),
-            },
-        ),
-        (
-            "Características",
-            {
-                "fields": (
-                    ("modelo", "estado_propiedad"),
-                    (
-                        "metros_vivienda",
-                        "metros_terraza_propiedad",
-                        "metros_total_propiedad",
-                    ),
-                    ("bono_propiedad", "prorrateo_propiedad"),
-                ),
-            },
-        ),
-        (
-            "Estacionamiento",
-            {
-                "fields": (
-                    ("estacionamiento", "rol_estacionamiento"),
-                    "valor_estacionamiento",
-                ),
-            },
-        ),
-        (
-            "Bodega",
-            {
-                "fields": (
-                    ("bodega", "rol_bodega"),
-                    ("m2_bodega", "valor_bodega"),
-                ),
-            },
-        ),
-        (
-            "Valores comerciales",
-            {
-                "fields": (
-                    ("valor_inicial_propiedad", "valor_final_propiedad"),
-                    ("valor_cchc", "fpm"),
-                ),
-            },
-        ),
-    )
-
-    # --------------------------------------------------------
-    # FORMATO PRECIOS
-    # --------------------------------------------------------
-
-    @admin.display(
-        description="Precio final",
-        ordering="valor_final_propiedad",
-    )
-    def format_vfp(self, obj):
-        if obj.valor_final_propiedad is None:
-            return "-"
-
-        return f"UF {obj.valor_final_propiedad:,.0f}".replace(",", ".")
-
-    @admin.display(
-        description="Precio inicial",
-        ordering="valor_inicial_propiedad",
-    )
-    def format_vip(self, obj):
-        if obj.valor_inicial_propiedad is None:
-            return "-"
-
-        return f"UF {obj.valor_inicial_propiedad:,.0f}".replace(",", ".")

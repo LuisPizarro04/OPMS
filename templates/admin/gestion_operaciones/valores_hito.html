@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="max-w-3xl mx-auto p-6">
+<h1 class="text-xl font-semibold mb-4">Campos dinámicos — {{ hito.nombre }}</h1>
+<p class="mb-4">Venta #{{ hito.proceso.venta_id }} · Estado: {{ hito.get_estado_display }}</p>
+{% if bloqueado %}<p class="mb-4">Este hito no admite modificaciones en su estado actual. Reábralo si está completado.</p>{% endif %}
+{% if not bloqueado and hito.hito_plantilla_id %}
+<form method="post" class="mb-5">{% csrf_token %}
+<button type="submit" name="sincronizar_campos" value="1" class="bg-primary-600 text-white px-4 py-2 rounded">Sincronizar campos desde plantilla</button>
+<p class="mt-2 text-sm">Agrega campos activos nuevos sin modificar los ya registrados.</p>
+</form>
+{% endif %}
+<form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}
+<div class="mb-4"><label class="block mb-1">{{ field.label }}</label>{{ field }} {{ field.errors }}</div>
+{% empty %}<p>No hay campos editables configurados para este hito.</p>{% endfor %}
+{% if documentales %}<p class="mb-4">Los campos documentales se gestionarán desde el módulo documental.</p>{% endif %}
+{% if not bloqueado %}<button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded">Guardar campos</button>{% endif %}
+<a class="ml-3" href="{% url 'admin:gestion_operaciones_ventahito_change' hito.pk %}">Volver al hito</a>
+</form></div>
+{% endblock %}

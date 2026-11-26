@@ -1,119 +1,66 @@
+"""API SARAMS 2.0. Escrituras de postventa restringidas hasta implementar servicios transaccionales."""
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
-from drf_spectacular.utils import extend_schema_view, extend_schema
+from .models import Recinto, Lugar, Item, Problema, Especialidad, Causa, AlcanceResponsabilidad, SolicitudPostVenta, DetalleRequerimiento, GestionRequerimiento, HistorialRequerimiento, DocumentoPostVenta
+from .serializers import RecintoSerializer, LugarSerializer, ItemSerializer, ProblemaSerializer, EspecialidadSerializer, CausaSerializer, AlcanceResponsabilidadSerializer, SolicitudPostVentaSerializer, DetalleRequerimientoSerializer, GestionRequerimientoSerializer, HistorialRequerimientoSerializer, DocumentoPostVentaSerializer
 
-from .models import *
-from .serializers import *
-
-
-# Puedes aplicar el mismo decorador para cada ViewSet
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class RecintoViewSet(viewsets.ModelViewSet):
+class RecintoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Recinto.objects.all()
     serializer_class = RecintoSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class LugarViewSet(viewsets.ModelViewSet):
+class LugarViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Lugar.objects.all()
     serializer_class = LugarSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class ItemViewSet(viewsets.ModelViewSet):
+class ItemViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class ProblemaViewSet(viewsets.ModelViewSet):
+class ProblemaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Problema.objects.all()
     serializer_class = ProblemaSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class EspecialidadViewSet(viewsets.ModelViewSet):
+class EspecialidadViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Especialidad.objects.all()
     serializer_class = EspecialidadSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class CausaViewSet(viewsets.ModelViewSet):
+class CausaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Causa.objects.all()
     serializer_class = CausaSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class AlcanceResponsabilidadViewSet(viewsets.ModelViewSet):
+class AlcanceResponsabilidadViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = AlcanceResponsabilidad.objects.all()
     serializer_class = AlcanceResponsabilidadSerializer
     permission_classes = [IsAuthenticated]
 
-
-@extend_schema_view(
-    list=extend_schema(summary="Listar", tags=["Postventa"]),
-    retrieve=extend_schema(summary="Detalle", tags=["Postventa"]),
-    create=extend_schema(summary="Crear", tags=["Postventa"]),
-    update=extend_schema(summary="Actualizar", tags=["Postventa"]),
-    partial_update=extend_schema(summary="Actualizar Parcial", tags=["Postventa"]),
-    destroy=extend_schema(summary="Eliminar", tags=["Postventa"]),
-)
-class RequerimientoPostVentaViewSet(viewsets.ModelViewSet):
-    queryset = RequerimientoPostVenta.objects.all()
-    serializer_class = RequerimientoPostVentaSerializer
+class SolicitudPostVentaViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = SolicitudPostVenta.objects.all()
+    serializer_class = SolicitudPostVentaSerializer
     permission_classes = [IsAuthenticated]
+
+class DetalleRequerimientoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = DetalleRequerimiento.objects.all()
+    serializer_class = DetalleRequerimientoSerializer
+    permission_classes = [IsAuthenticated]
+
+class GestionRequerimientoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = GestionRequerimiento.objects.all()
+    serializer_class = GestionRequerimientoSerializer
+    permission_classes = [IsAuthenticated]
+
+class HistorialRequerimientoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = HistorialRequerimiento.objects.all()
+    serializer_class = HistorialRequerimientoSerializer
+    permission_classes = [IsAuthenticated]
+
+class DocumentoPostVentaViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = DocumentoPostVenta.objects.all()
+    serializer_class = DocumentoPostVentaSerializer
+    permission_classes = [IsAuthenticated]
+

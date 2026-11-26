@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width:850px;padding:24px;">
+  <h1>Confirmar reserva #{{ venta.pk }}</h1>
+  <p>Esta acción comprometerá todas las unidades detalladas. Verifique los datos antes de continuar.</p>
+  <ul>{% for detalle in detalles %}<li>{{ detalle.get_tipo_unidad_display }} — {{ detalle.departamento|default_if_none:"" }} {{ detalle.bodega|default_if_none:"" }} {{ detalle.estacionamiento|default_if_none:"" }} — {{ detalle.precio_pactado_uf }} UF</li>{% empty %}<li>No hay unidades registradas.</li>{% endfor %}</ul>
+  <form method="post">{% csrf_token %}<button type="submit" class="button default" style="padding:12px 20px;background:#2563eb;color:white;border-radius:6px;">Confirmar reserva y bloquear unidades</button> <a href="{{ change_url }}" style="margin-left:16px;">Cancelar</a></form>
+</div>
+{% endblock %}

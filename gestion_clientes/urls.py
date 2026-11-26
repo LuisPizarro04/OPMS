@@ -1,14 +1,11 @@
-from django.db import router
-from django.urls import path, include
-from rest_framework import routers
-from .views import (NacionalidadeViewSet,AreaProfesionViewSet,ProfesioneViewSet,ClienteViewSet)
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from .views import NacionalidadViewSet, AreaProfesionViewSet, ProfesionViewSet, ClienteViewSet
 
-routers = routers.DefaultRouter()
-routers.register(r'Nacionalidades',NacionalidadeViewSet)
-routers.register(r'Areas',AreaProfesionViewSet)
-routers.register(r'Profesiones',ProfesioneViewSet)
-routers.register(r'Clientes',ClienteViewSet)
+router = DefaultRouter()
+router.register(r"nacionalidades", NacionalidadViewSet, basename="nacionalidades")
+router.register(r"areas-profesion", AreaProfesionViewSet, basename="areas-profesion")
+router.register(r"profesiones", ProfesionViewSet, basename="profesiones")
+router.register(r"clientes", ClienteViewSet, basename="clientes")
 
-urlpatterns = [
-    path('', include(routers.urls)),
-]
+urlpatterns = [path("", include(router.urls))]

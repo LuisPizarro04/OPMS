@@ -1,0 +1,99 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<div style="max-width:1500px;margin:0 auto;padding:12px 0 36px">
+  <h1 style="font-size:25px;font-weight:700;margin-bottom:8px">Panel de gestión operacional</h1>
+  <p style="margin-bottom:20px;color:#64748b">Seguimiento de hitos de procesos pendientes o en curso. Los indicadores respetan los filtros seleccionados.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:24px">
+    {% for etiqueta, cantidad in indicadores.items %}
+      <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px">
+        <div style="font-size:13px;color:#64748b">{% if etiqueta == 'procesos_activos' %}Procesos en resultados{% elif etiqueta == 'hitos_pendientes' %}Hitos pendientes{% elif etiqueta == 'hitos_vencidos' %}Hitos vencidos{% elif etiqueta == 'proximos_7_dias' %}Vencen en 7 días{% elif etiqueta == 'sin_programar' %}Sin programación{% else %}Hitos completados{% endif %}</div>
+        <div style="font-size:29px;font-weight:700;margin-top:8px">{{ cantidad }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <form method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px">
+    <label style="display:flex;flex-direction:column;gap:5px">Condominio
+      <select name="condominio" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:180px">
+        <option value="">Todos</option>
+        {% for item in condominios %}<option value="{{ item.pk }}" {% if condominio == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.nombre_condominio }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">Etapa
+      <select name="etapa" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:165px">
+        <option value="">Todas</option>
+        {% for item in etapas %}<option value="{{ item.pk }}" {% if etapa == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.nombre_etapa }} ({{ item.id_condominio.nombre_condominio }})</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">Tipo de proceso
+      <select name="tipo_proceso" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:170px">
+        <option value="">Todos</option>
+        {% for item in tipos_proceso %}<option value="{{ item.pk }}" {% if tipo_proceso == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.nombre }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">N.º de venta
+      <input name="venta" value="{{ venta }}" inputmode="numeric" placeholder="Ej.: 2" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;width:120px">
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">Estado
+      <select name="estado" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:155px">
+        <option value="">Todos</option>
+        {% for codigo, etiqueta in estados %}<option value="{{ codigo }}" {% if estado == codigo %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">Responsable
+      <select name="responsable" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:170px">
+        <option value="">Todos</option>
+        <option value="sin_asignar" {% if responsable == 'sin_asignar' %}selected{% endif %}>Sin asignar</option>
+        {% for usuario in usuarios %}<option value="{{ usuario.pk }}" {% if responsable == usuario.pk|stringformat:'s' %}selected{% endif %}>{{ usuario.username }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:flex;flex-direction:column;gap:5px">Plazo
+      <select name="plazo" style="padding:8px;border:1px solid #94a3b8;border-radius:6px;min-width:170px">
+        <option value="">Todos</option>
+        <option value="vencidos" {% if plazo == 'vencidos' %}selected{% endif %}>Vencidos</option>
+        <option value="hoy" {% if plazo == 'hoy' %}selected{% endif %}>Vencen hoy</option>
+        <option value="proximos" {% if plazo == 'proximos' %}selected{% endif %}>Próximos 7 días</option>
+        <option value="sin_fecha" {% if plazo == 'sin_fecha' %}selected{% endif %}>Sin programación</option>
+        <option value="completados" {% if plazo == 'completados' %}selected{% endif %}>Completados</option>
+      </select>
+    </label>
+    <button type="submit" style="padding:9px 18px;background:#2563eb;color:white;border-radius:6px">Aplicar filtros</button>
+    <a href="{% url 'admin:gestion_operaciones_panel_operacional' %}" style="padding:9px">Limpiar</a>
+  </form>
+  <p style="margin-bottom:10px;color:#64748b;font-size:13px">Los filtros inmobiliarios utilizan el departamento principal de la venta. Para aplicar una etapa distinta, seleccione primero el condominio y pulse «Aplicar filtros».</p>
+  <div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:10px">
+    <table style="width:100%;border-collapse:collapse;text-align:left">
+      <thead><tr style="border-bottom:1px solid #cbd5e1">
+        <th style="padding:12px">Venta</th><th style="padding:12px">Proceso</th><th style="padding:12px">Hito</th>
+        <th style="padding:12px">Estado</th><th style="padding:12px">Fecha programada</th>
+        <th style="padding:12px">Responsable</th><th style="padding:12px">Acciones</th>
+      </tr></thead>
+      <tbody>
+        {% for hito in pagina %}
+        <tr style="border-bottom:1px solid #e2e8f0">
+          <td style="padding:12px"><a style="color:#2563eb;font-weight:600" href="{% url 'admin:gestion_operaciones_ficha_venta' hito.proceso.venta_id %}">#{{ hito.proceso.venta_id }}</a></td>
+          <td style="padding:12px">{{ hito.proceso.tipo_proceso.nombre }}</td>
+          <td style="padding:12px">{{ hito.nombre }}</td>
+          <td style="padding:12px">{{ hito.get_estado_display }}</td>
+          <td style="padding:12px">{{ hito.fecha_programada|date:'d/m/Y'|default:'Sin programación' }}</td>
+          <td style="padding:12px">{{ hito.responsable|default:'Sin asignar' }}</td>
+          <td style="padding:12px;white-space:nowrap">
+            <a href="{% url 'admin:gestion_operaciones_ficha_venta' hito.proceso.venta_id %}" style="color:#2563eb">Ficha venta</a> &nbsp;·&nbsp;
+            <a href="{% url 'admin:gestion_operaciones_ventahito_change' hito.pk %}" style="color:#2563eb">Ver hito</a>
+            {% if perms.gestion_operaciones.change_ventahito %}
+              &nbsp;·&nbsp; <a href="{% url 'admin:gestion_operaciones_ventahito_seguimiento' hito.pk %}" style="color:#2563eb">Seguimiento</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="7" style="padding:20px;text-align:center">No se encontraron hitos con los filtros seleccionados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="display:flex;gap:18px;align-items:center;margin-top:18px">
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} hitos</span>
+    {% if pagina.has_previous %}<a href="?{% if filtros_query %}{{ filtros_query|safe }}&amp;{% endif %}page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+    {% if pagina.has_next %}<a href="?{% if filtros_query %}{{ filtros_query|safe }}&amp;{% endif %}page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -7,9 +7,9 @@ from unfold.contrib.import_export.forms import ImportForm
 
 from .forms import ClienteExportForm
 from .models import (
-    Nacionalidade,
+    Nacionalidad,
     AreaProfesion,
-    Profesione,
+    Profesion,
     Cliente,
 )
 
@@ -18,8 +18,8 @@ from .models import (
 # NACIONALIDADES
 # ============================================================
 
-@admin.register(Nacionalidade)
-class NacionalidadeAdmin(ModelAdmin):
+@admin.register(Nacionalidad)
+class NacionalidadAdmin(ModelAdmin):
     list_display = (
         "id_nacionalidad",
         "nombre_nacionalidad",
@@ -58,16 +58,16 @@ class AreaProfesionAdmin(ModelAdmin):
 # PROFESIONES
 # ============================================================
 
-@admin.register(Profesione)
-class ProfesioneAdmin(ModelAdmin):
+@admin.register(Profesion)
+class ProfesionAdmin(ModelAdmin):
     list_display = (
-        "id_profesione",
-        "nombre_profesione",
+        "id_profesion",
+        "nombre_profesion",
         "id_area_profesion",
     )
 
     search_fields = (
-        "nombre_profesione",
+        "nombre_profesion",
         "id_area_profesion__nombre_area_profesion",
     )
 
@@ -76,7 +76,7 @@ class ProfesioneAdmin(ModelAdmin):
     )
 
     ordering = (
-        "nombre_profesione",
+        "nombre_profesion",
     )
 
     list_select_related = (
@@ -90,10 +90,8 @@ class ProfesioneAdmin(ModelAdmin):
 
 class ClienteResource(resources.ModelResource):
 
-    rut_cliente = fields.Field(
-        attribute="rut_cliente",
-        column_name="RUT",
-    )
+    tipo_documento = fields.Field(attribute="tipo_documento", column_name="Tipo de documento")
+    numero_documento = fields.Field(attribute="numero_documento", column_name="Número de documento")
 
     nombres_1 = fields.Field(
         attribute="nombres_1",
@@ -169,7 +167,7 @@ class ClienteResource(resources.ModelResource):
         attribute="id_nacionalidad",
         column_name="Nacionalidad",
         widget=ForeignKeyWidget(
-            Nacionalidade,
+            Nacionalidad,
             field="nombre_nacionalidad",
         ),
     )
@@ -178,8 +176,8 @@ class ClienteResource(resources.ModelResource):
         attribute="id_profesion",
         column_name="Profesión",
         widget=ForeignKeyWidget(
-            Profesione,
-            field="nombre_profesione",
+            Profesion,
+            field="nombre_profesion",
         ),
     )
 
@@ -194,14 +192,12 @@ class ClienteResource(resources.ModelResource):
         skip_unchanged = True
         report_skipped = True
 
-        # El RUT será el identificador único utilizado
-        # por django-import-export.
-        import_id_fields = (
-            "rut_cliente",
-        )
+        # Identificación compuesta para RUT, pasaporte, DNI u otro.
+        import_id_fields = ("tipo_documento", "numero_documento")
 
         fields = (
-            "rut_cliente",
+            "tipo_documento",
+            "numero_documento",
             "nombres_1",
             "nombres_2",
             "apellidos_1",
@@ -244,7 +240,7 @@ class ClienteAdmin(ModelAdmin, ImportExportModelAdmin):
     # ========================================================
 
     list_display = (
-        "rut_cliente",
+        "numero_documento",
         "nombre_completo",
         "correo",
         "telefono",
@@ -255,7 +251,7 @@ class ClienteAdmin(ModelAdmin, ImportExportModelAdmin):
     )
 
     list_display_links = (
-        "rut_cliente",
+        "numero_documento",
         "nombre_completo",
     )
 
@@ -264,7 +260,7 @@ class ClienteAdmin(ModelAdmin, ImportExportModelAdmin):
     # ========================================================
 
     search_fields = (
-        "rut_cliente",
+        "numero_documento",
         "nombres_1",
         "nombres_2",
         "apellidos_1",
@@ -298,8 +294,9 @@ class ClienteAdmin(ModelAdmin, ImportExportModelAdmin):
             "Información del cliente",
             {
                 "fields": (
-                    ("tipo_cliente", "rut_cliente"),
-                    ("id_nacionalidad", "fecha_nacimiento"),
+                    ("tipo_cliente", "tipo_documento"),
+                    ("numero_documento", "id_nacionalidad"),
+                    "fecha_nacimiento",
                 ),
             },
         ),
